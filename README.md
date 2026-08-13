@@ -34,23 +34,23 @@ Moonquake_Map2.0/
 ---
 
 ## 💻 How to Run
-    To run the complete application, you will start two concurrent servers: the Python backend API and the frontend web server.
+To run the complete application, you will start two concurrent servers: the Python backend API and the frontend web server.
 
-    Step 1: Clone the Repository
+Step 1: Clone the Repository
 
         git clone [https://github.com/YOUR_USERNAME/Moonquake_Map2.0.git](https://github.com/YOUR_USERNAME/Moonquake_Map2.0.git)
         
         cd Moonquake_Map2.0
 
-   Step 2: Install Python Dependencies & Start FastAPI Backend
-    Open a terminal in VS Code (Ctrl + ~) and install the required modules:
+Step 2: Install Python Dependencies & Start FastAPI Backend
+Open a terminal in VS Code (Ctrl + ~) and install the required modules:
 
-    PowerShell
+PowerShell
         python -m pip install fastapi uvicorn pydantic
     
-    Start the FastAPI backend server:
+Start the FastAPI backend server:
 
-    PowerShell
+PowerShell
         python -m uvicorn main:app --reload 
 
 ## 📡 API Endpoints
