@@ -46,11 +46,13 @@ Step 2: Install Python Dependencies & Start FastAPI Backend
 Open a terminal in VS Code (Ctrl + ~) and install the required modules:
 
 PowerShell
+        
         python -m pip install fastapi uvicorn pydantic
     
 Start the FastAPI backend server:
 
 PowerShell
+       
         python -m uvicorn main:app --reload 
 
 ## 📡 API Endpoints
