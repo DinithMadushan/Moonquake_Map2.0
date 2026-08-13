@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 import csv
 
 app = FastAPI(
@@ -10,6 +12,18 @@ app = FastAPI(
     description="Backend for mapping Apollo seismic data onto a 3D lunar globe.",
     version="1.0.0"
 )
+
+app.mount("/models", StaticFiles(directory="models"), name="models")
+
+
+@app.get("/")
+def serve_frontend():
+    return FileResponse("index.html")
+
+
+@app.get("/app.js")
+def serve_app():
+    return FileResponse("app.js", media_type="text/javascript")
 
 # Enable CORS so your web-based 3D globe (Three.js/Cesium) can fetch the data
 app.add_middleware(

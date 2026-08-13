@@ -40,13 +40,29 @@ loader.load(
   './models/moon.glb',
   (gltf) => {
     const moonMesh = gltf.scene;
+
     moonMesh.scale.set(1, 1, 1);
     scene.add(moonMesh);
+
     console.log('Moon GLB loaded successfully!');
 
-    // Fetch data after loading model
-    fetchLandingSites();
-    fetchMoonquakes();
+    // Calculate the actual size of the Moon model
+    const box = new THREE.Box3().setFromObject(moonMesh);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+
+    box.getSize(size);
+    box.getCenter(center);
+
+    const moonRadius = Math.min(size.x, size.y, size.z) / 2;
+
+    console.log('Moon size:', size);
+    console.log('Moon center:', center);
+    console.log('Moon radius:', moonRadius);
+
+    // Load API data after we know the Moon's size
+    fetchLandingSites(moonRadius);
+    fetchMoonquakes(moonRadius);
   },
   undefined,
   (err) => console.error('Error loading Moon GLB:', err)
@@ -65,7 +81,7 @@ function latLonToVector3(lat, lon, radius = 1.01) {
 }
 
 // 6. Fetch Landing Sites (Apollo Locations)
-async function fetchLandingSites() {
+async function fetchLandingSites(moonRadius) {
   try {
     const res = await fetch('http://127.0.0.1:8000/api/landing-sites');
     const sites = await res.json();
@@ -75,7 +91,11 @@ async function fetchLandingSites() {
       const material = new THREE.MeshBasicMaterial({ color: 0x00ffcc }); // Cyan for landing sites
       const marker = new THREE.Mesh(geometry, material);
 
-      const pos = latLonToVector3(site.latitude, site.longitude, 1.02);
+      const pos = latLonToVector3(
+  site.latitude,
+  site.longitude,
+  moonRadius * 1.03
+);
       marker.position.copy(pos);
 
       // Store metadata on the object for click popups
@@ -93,13 +113,17 @@ async function fetchLandingSites() {
 }
 
 // 7. Fetch Moonquakes & Create Pulsing Epicenters
-async function fetchMoonquakes() {
+async function fetchMoonquakes(moonRadius) {
   try {
     const res = await fetch('http://127.0.0.1:8000/api/moonquakes');
     const quakes = await res.json();
 
     quakes.forEach((quake) => {
-      const pos = latLonToVector3(quake.latitude, quake.longitude, 1.015);
+      const pos = latLonToVector3(
+  quake.latitude,
+  quake.longitude,
+  moonRadius * 1.035
+);
 
       // Red core sphere for epicenter
       const geo = new THREE.SphereGeometry(0.018, 16, 16);
