@@ -43,7 +43,7 @@ Moonquake_Map2.0/
 
 ### Step 1: Clone the Repository
 ```bash
-git clone [https://github.com/KevinHirosh11/Moonquake_Map2.0.git](https://github.com/KevinHirosh11/Moonquake_Map2.0.git)
+git clone https://github.com/KevinHirosh11/Moonquake_Map2.0.git
 cd Moonquake_Map2.0
 ```
 
