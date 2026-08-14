@@ -47,22 +47,26 @@ loader.load(
     console.log('Moon GLB loaded successfully!');
 
     // Calculate the actual size of the Moon model
-    const box = new THREE.Box3().setFromObject(moonMesh);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
+const box = new THREE.Box3().setFromObject(moonMesh);
 
-    box.getSize(size);
-    box.getCenter(center);
+const size = new THREE.Vector3();
 
-    const moonRadius = Math.min(size.x, size.y, size.z) / 2;
+box.getSize(size);
 
-    console.log('Moon size:', size);
-    console.log('Moon center:', center);
-    console.log('Moon radius:', moonRadius);
+const moonRadius =
+  Math.min(
+    size.x,
+    size.y,
+    size.z
+  ) / 2;
 
-    // Load API data after we know the Moon's size
-    fetchLandingSites(moonRadius);
-    fetchMoonquakes(moonRadius);
+console.log(
+  'Moon radius:',
+  moonRadius
+);
+
+fetchLandingSites(moonRadius);
+fetchMoonquakes(moonRadius);
   },
   undefined,
   (err) => console.error('Error loading Moon GLB:', err)
@@ -115,47 +119,104 @@ async function fetchLandingSites(moonRadius) {
 // 7. Fetch Moonquakes & Create Pulsing Epicenters
 async function fetchMoonquakes(moonRadius) {
   try {
-    const res = await fetch('http://127.0.0.1:8000/api/moonquakes');
+    const res = await fetch(
+      'http://127.0.0.1:8000/api/moonquakes'
+    );
+
+    if (!res.ok) {
+      throw new Error(
+        `Moonquake API returned ${res.status}`
+      );
+    }
+
     const quakes = await res.json();
 
+    console.log(
+      'Moonquakes loaded:',
+      quakes.length
+    );
+
     quakes.forEach((quake) => {
+
       const pos = latLonToVector3(
-  quake.latitude,
-  quake.longitude,
-  moonRadius * 1.035
-);
+        quake.latitude,
+        quake.longitude,
+        moonRadius * 1.06
+      );
 
-      // Red core sphere for epicenter
-      const geo = new THREE.SphereGeometry(0.018, 16, 16);
-      const mat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
-      const quakeMarker = new THREE.Mesh(geo, mat);
-      quakeMarker.position.copy(pos);
+      // Marker
+      const geometry =
+        new THREE.SphereGeometry(
+          moonRadius * 0.025,
+          20,
+          20
+        );
 
-      quakeMarker.userData = {
-        title: `${quake.quake_type}`,
-        details: `Date: ${quake.date} ${quake.time}<br>Magnitude: ${quake.magnitude || 'N/A'}<br>Depth: ${quake.depth || 0} km`
-      };
+      const material =
+        new THREE.MeshBasicMaterial({
+          color: 0xff0000
+        });
 
-      scene.add(quakeMarker);
-      clickableObjects.push(quakeMarker);
+      const marker =
+        new THREE.Mesh(
+          geometry,
+          material
+        );
 
-      // Pulsing Radar Ring
-      const ringGeo = new THREE.RingGeometry(0.02, 0.04, 32);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xff1100,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.8
-      });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
+      marker.position.copy(pos);
+marker.userData = {
+    title: quake.event_type,
+    details: `
+        Date: ${quake.event_timestamp ?? 'Unknown'}<br>
+        Latitude: ${quake.latitude}°<br>
+        Longitude: ${quake.longitude}°<br>
+        Magnitude: ${quake.magnitude ?? 'N/A'}<br>
+        Depth: ${quake.depth_km ?? 'N/A'} km
+    `
+};
+
+      scene.add(marker);
+
+      clickableObjects.push(marker);
+
+
+      // Pulse ring
+      const ringGeometry =
+        new THREE.RingGeometry(
+          moonRadius * 0.03,
+          moonRadius * 0.06,
+          32
+        );
+
+      const ringMaterial =
+        new THREE.MeshBasicMaterial({
+          color: 0xff0000,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 1
+        });
+
+      const ring =
+        new THREE.Mesh(
+          ringGeometry,
+          ringMaterial
+        );
+
       ring.position.copy(pos);
-      ring.lookAt(0, 0, 0); // Orient flat along moon surface
+
+      ring.lookAt(0, 0, 0);
 
       scene.add(ring);
+
       pulseRings.push(ring);
     });
+
   } catch (err) {
-    console.warn('Moonquake endpoint error:', err);
+
+    console.error(
+      'Moonquake loading failed:',
+      err
+    );
   }
 }
 
