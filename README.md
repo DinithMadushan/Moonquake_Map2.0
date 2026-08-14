@@ -2,9 +2,10 @@
 
 An interactive 3D digital moon globe built for the **NASA Space Apps Challenge ("Make a Moonquake Map")**. This application visualizes lunar seismic data transmitted back to Earth by the Passive Seismic Experiments (PSE) left behind during the **Apollo 11, 12, 14, 15, 16, and 17** missions.
 
-![Project Banner](https://img.shields.io/badge/NASA%20Space%20Apps-2026-blue)
+![NASA Space Apps](https://img.shields.io/badge/NASA%20Space%20Apps-2026-blue)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688)
 ![Three.js](https://img.shields.io/badge/Frontend-Three.js-black)
+![Supabase](https://img.shields.io/badge/Database-Supabase%20%2F%20PostgreSQL-3ECF8E)
 
 ---
 
@@ -12,9 +13,10 @@ An interactive 3D digital moon globe built for the **NASA Space Apps Challenge (
 
 * **3D Lunar Globe:** Interactive WebGL moon globe rendered in high resolution using Three.js and GLTF/GLB models.
 * **Apollo Landing Site Mapping:** Highlights the 6 Apollo surface mission locations (Apollo 11, 12, 14, 15, 16, and 17) where EASEP/ALSEP instruments were deployed.
-* **Pulsing Radar Epicenters:** Real-time animated pulse rings marking seismic events (moonquakes, artificial impacts, and meteoroids).
-* **Interactive Raycasting:** Click on any landing site or seismic marker to open a detailed overlay card with mission metadata, coordinates, and depth readings.
-* **FastAPI Microservice:** Asynchronous Python API serving coordinates and seismic datasets curated from NASA’s Planetary Data System (PDS).
+* **Pulsing Radar Epicenters:** Real-time animated pulse rings marking seismic events (deep/shallow moonquakes and artificial impacts).
+* **Interactive Raycasting:** Click on any landing site or seismic marker to open a detailed overlay card with mission metadata, coordinates, magnitude, and depth readings.
+* **FastAPI Microservice:** Asynchronous Python API serving coordinates and seismic datasets fetched directly from a managed PostgreSQL database.
+* **Automated Data Pipeline:** Custom Python preprocessing pipeline standardizing historical NASA Planetary Data System (PDS) catalogs into unified ISO-8601 timestamps and geospatial records.
 
 ---
 
@@ -23,39 +25,66 @@ An interactive 3D digital moon globe built for the **NASA Space Apps Challenge (
 ```text
 Moonquake_Map2.0/
 │
-├── index.html            # Main HTML UI with NASA Space Apps overlay & legend
-├── app.js                # Three.js scene setup, WebGL renderer, and raycasting logic
-├── main.py               # FastAPI backend serving Apollo sites and seismic endpoints
-├── README.md             # Project documentation
+├── index.html                    # Main HTML UI with NASA Space Apps overlay & legend
+├── app.js                        # Three.js scene setup, WebGL renderer, and raycasting logic
+├── main.py                       # FastAPI backend serving Apollo sites and seismic endpoints
+├── clean_data.py                 # Data engineering script for parsing & merging NASA catalogs
+├── cleaned_moonquakes_master.csv # Processed master dataset ready for database ingestion
+├── .env.example                  # Template for Supabase URL and API key configuration
+├── README.md                     # Project documentation
 │
 └── models/
-    └── moon.glb          # 3D Lunar Mesh model
+    └── moon.glb                  # 3D Lunar Mesh model
 ```
+
 ---
 
 ## 💻 How to Run
-To run the complete application, you will start two concurrent servers: the Python backend API and the frontend web server.
 
-Step 1: Clone the Repository
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/KevinHirosh11/Moonquake_Map2.0.git
+cd Moonquake_Map2.0
+```
 
-        git clone [https://github.com/YOUR_USERNAME/Moonquake_Map2.0.git](https://github.com/YOUR_USERNAME/Moonquake_Map2.0.git)
-`
-  
-            cd Moonquake_Map2.0
+### Step 2: Configure Environment Variables
+Create a `.env` file in the root directory and add your Supabase credentials:
+```env
+SUPABASE_URL=https://vmcugfolitmzcolzottp.supabase.co
+SUPABASE_KEY=your_supabase_publishable_or_anon_key
+```
 
-Step 2: Install Python Dependencies & Start FastAPI Backend
-Open a terminal in VS Code (Ctrl + ~) and install the required modules:
+### Step 3: Install Python Dependencies
+```bash
+pip install fastapi uvicorn pydantic supabase python-dotenv pandas numpy
+```
 
-PowerShell
-        
-        python -m pip install fastapi uvicorn pydantic
-    
-Start the FastAPI backend server:
+### Step 4: Start the FastAPI Backend Server
+```bash
+python -m uvicorn main:app --reload
+```
+The API server will run at `http://127.0.0.1:8000`. Interactive API documentation is available at `http://127.0.0.1:8000/docs`.
 
-PowerShell
-       
-        python -m uvicorn main:app --reload 
+### Step 5: Run the Frontend
+Open `index.html` in a web browser using a local development server (such as VS Code **Live Server** or `python -m http.server 3000`).
+
+---
 
 ## 📡 API Endpoints
 
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Serves root status and health check |
+| `GET` | `/api/moonquakes` | Retrieves all seismic records (timestamps, coordinates, depth, magnitude, type) |
+| `GET` | `/api/apollo-sites` | Retrieves the 6 Apollo surface landing coordinates and metadata |
+| `GET` | `/docs` | Interactive Swagger UI API documentation |
+
+---
+
 ## 🧰 Tech Stack
+
+* **Frontend:** Three.js, WebGL, HTML5, CSS3, JavaScript (ES6+)
+* **Backend:** FastAPI, Python 3, Uvicorn, Pydantic
+* **Database & Auth:** Supabase, PostgreSQL
+* **Data Processing:** Pandas, NumPy
+* **Data Source:** NASA Planetary Data System (PDS) Apollo Passive Seismic Experiment Catalogs
