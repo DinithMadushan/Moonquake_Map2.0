@@ -50,7 +50,7 @@ cd Moonquake_Map2.0
 ### Step 2: Configure Environment Variables
 Create a `.env` file in the root directory and add your Supabase credentials:
 ```env
-SUPABASE_URL=[https://vmcugfolitmzcolzottp.supabase.co](https://vmcugfolitmzcolzottp.supabase.co)
+SUPABASE_URL=https://vmcugfolitmzcolzottp.supabase.co
 SUPABASE_KEY=your_supabase_publishable_or_anon_key
 ```
 
