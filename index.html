@@ -99,6 +99,145 @@
       pointer-events: none;
       border: 1px solid rgba(255, 255, 255, 0.05);
     }
+
+    /* MAP LAYERS */
+
+#filters {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.section-title {
+  margin-bottom: 10px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: #64748b;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.filter:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.filter input {
+  display: none;
+}
+
+.toggle {
+  width: 28px;
+  height: 16px;
+  border-radius: 20px;
+  background: rgba(100, 116, 139, 0.35);
+  position: relative;
+  flex-shrink: 0;
+  transition: 0.2s;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: 0.2s;
+}
+
+.filter input:checked + .toggle {
+  background: rgba(0, 255, 204, 0.25);
+}
+
+.filter input:checked + .toggle::after {
+  transform: translateX(12px);
+  background: #00ffcc;
+  box-shadow: 0 0 8px rgba(0, 255, 204, 0.8);
+}
+
+.filter-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.filter-name {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.filter-count {
+  margin-top: 2px;
+  font-size: 9px;
+  color: #64748b;
+}
+
+.filter-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.filter-dot.apollo {
+  background: #00ffcc;
+  box-shadow: 0 0 7px #00ffcc;
+}
+
+.filter-dot.shallow {
+  background: #ff3333;
+  box-shadow: 0 0 7px #ff3333;
+}
+
+.filter-dot.deep {
+  background: #ff9f43;
+  box-shadow: 0 0 7px #ff9f43;
+}
+
+.filter-dot.impact {
+  background: #b56cff;
+  box-shadow: 0 0 7px #b56cff;
+}
+
+#status {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.stat {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stat-label {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #64748b;
+}
+
+.stat-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
   </style>
 
   <!-- Importmap to load Three.js directly in modern browsers -->
@@ -114,21 +253,100 @@
 <body>
 
   <!-- Overlay UI Header -->
-  <div id="header">
-    <h1>🌕 Moonquake Map 3D</h1>
-    <p>Visualizing Apollo Passive Seismic Experiment (PSE) data on an interactive 3D digital lunar globe.</p>
+<div id="header">
 
-    <div id="legend">
-      <div class="legend-item">
-        <span class="color-dot dot-apollo"></span>
-        <span>Apollo Sites (11, 12, 14, 15, 16, 17)</span>
-      </div>
-      <div class="legend-item">
-        <span class="color-dot dot-quake"></span>
-        <span>Moonquake Epicenters & Seismic Events</span>
-      </div>
+  <h1>🌕 Moonquake Map</h1>
+
+  <p>
+    Apollo Passive Seismic Experiment data
+    visualized on an interactive 3D lunar globe.
+  </p>
+
+  <div id="legend">
+
+    <div class="legend-item">
+      <span class="color-dot dot-apollo"></span>
+      <span>Apollo seismic stations</span>
     </div>
+
+    <div class="legend-item">
+      <span class="color-dot dot-quake"></span>
+      <span>Moonquake epicenters</span>
+    </div>
+
   </div>
+
+  <div id="status">
+
+    <div class="stat">
+      <span class="stat-label">Stations</span>
+      <span class="stat-value">6</span>
+    </div>
+
+    <div class="stat">
+      <span class="stat-label">Events</span>
+      <span class="stat-value" id="quake-count">—</span>
+    </div>
+
+  </div>
+
+  <div id="filters">
+
+    <div class="section-title">
+      MAP LAYERS
+    </div>
+
+    <label class="filter">
+      <input type="checkbox" id="show-apollo" checked>
+      <span class="toggle"></span>
+
+      <span class="filter-info">
+        <span class="filter-name">Apollo Stations</span>
+        <span class="filter-count">6 sites</span>
+      </span>
+
+      <span class="filter-dot apollo"></span>
+    </label>
+
+    <label class="filter">
+      <input type="checkbox" id="show-shallow" checked>
+      <span class="toggle"></span>
+
+      <span class="filter-info">
+        <span class="filter-name">Shallow Moonquakes</span>
+        <span class="filter-count" id="shallow-count">—</span>
+      </span>
+
+      <span class="filter-dot shallow"></span>
+    </label>
+
+    <label class="filter">
+      <input type="checkbox" id="show-deep" checked>
+      <span class="toggle"></span>
+
+      <span class="filter-info">
+        <span class="filter-name">Deep Moonquakes</span>
+        <span class="filter-count" id="deep-count">—</span>
+      </span>
+
+      <span class="filter-dot deep"></span>
+    </label>
+
+    <label class="filter">
+      <input type="checkbox" id="show-impact" checked>
+      <span class="toggle"></span>
+
+      <span class="filter-info">
+        <span class="filter-name">Artificial Impacts</span>
+        <span class="filter-count" id="impact-count">—</span>
+      </span>
+
+      <span class="filter-dot impact"></span>
+    </label>
+
+  </div>
+
+</div>
 
   <!-- Instruction Hint -->
   <div id="hint">
