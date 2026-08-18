@@ -12,8 +12,8 @@ from supabase import create_client, Client
 # Load SUPABASE_URL / SUPABASE_KEY from .env
 load_dotenv()
 
-SUPABASE_URL = os.environ.get("https://vmcugfolitmzcolzottp.supabase.co")
-SUPABASE_KEY = os.environ.get(" sb_publishable_fw2nfQ4D9xgEiH1xT_Oqlw_IoVKZsMJ")
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise RuntimeError(
@@ -65,11 +65,11 @@ class LandingSite(BaseModel):
 
 class Moonquake(BaseModel):
     event_timestamp: Optional[str] = None
-    latitude: float
-    longitude: float
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
     magnitude: Optional[float] = None
     depth_km: Optional[float] = None
-    event_type: str
+    event_type: Optional[str] = "Unknown"
 
 
 
