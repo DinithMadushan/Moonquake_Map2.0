@@ -12,8 +12,13 @@ from supabase import create_client, Client
 # Load SUPABASE_URL / SUPABASE_KEY from .env
 load_dotenv()
 
+<<<<<<< HEAD
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+=======
+SUPABASE_URL = "https://vmcugfolitmzcolzottp.supabase.co"
+SUPABASE_KEY = "sb_publishable_fw2nfQ4D9xgEiH1xT_Oqlw_IoVKZsMJ"
+>>>>>>> c9348d2 (fix: update Supabase credentials handling and make latitude/longitude optional in Moonquake model)
 
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise RuntimeError(
